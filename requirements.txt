@@ -2,5 +2,6 @@ flask==3.0.3
 gunicorn==22.0.0
 yt-dlp
 faster-whisper==1.1.0
+av<14
 numpy
 requests

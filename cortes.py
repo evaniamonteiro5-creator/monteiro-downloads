@@ -26,13 +26,19 @@ DURACOES = {"curto": (15, 30), "medio": (30, 60), "longo": (60, 90)}
 _model = None
 
 
+def ler_audio(wav: str) -> np.ndarray:
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                         check=True, capture_output=True).stdout
+    return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+
+
 def transcrever(audio_wav: str):
     """Transcreve em português com tempo de cada palavra. Retorna lista de segmentos."""
     global _model
     from faster_whisper import WhisperModel
     if _model is None:
         _model = WhisperModel(os.environ.get("WHISPER_MODEL", "tiny"), device="cpu", compute_type="int8")
-    segs, _ = _model.transcribe(audio_wav, language="pt", word_timestamps=True, vad_filter=True)
+    segs, _ = _model.transcribe(ler_audio(audio_wav), language="pt", word_timestamps=True, vad_filter=True)
     out = []
     for s in segs:
         words = [(w.start, w.end, w.word.strip()) for w in (s.words or []) if w.word.strip()]
