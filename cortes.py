@@ -51,13 +51,21 @@ def extrair_audio(video: str, wav: str):
 
 
 def volume_por_segundo(wav: str) -> np.ndarray:
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
-                         check=True, capture_output=True).stdout
-    a = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
-    n = len(a) // 16000
-    if n == 0:
+    """Volume de cada segundo, lendo aos poucos (não carrega o áudio inteiro na memória)."""
+    p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-i", wav, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                         stdout=subprocess.PIPE)
+    vals = []
+    while True:
+        buf = p.stdout.read(16000 * 2 * 60)  # 1 minuto por vez
+        if not buf:
+            break
+        a = np.frombuffer(buf[: len(buf) // 32000 * 32000], dtype=np.int16).astype(np.float32)
+        if len(a):
+            vals.extend(np.sqrt((a.reshape(-1, 16000) ** 2).mean(axis=1)).tolist())
+    p.wait()
+    if not vals:
         return np.zeros(1)
-    rms = np.sqrt((a[: n * 16000].reshape(n, 16000) ** 2).mean(axis=1))
+    rms = np.array(vals)
     top = np.percentile(rms, 95) or 1.0
     return np.clip(rms / top, 0, 1)
 
@@ -143,16 +151,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """ + "\n".join(linhas) + "\n")
 
 
-def cortar(video, inicio, fim, formato, legenda_ass, saida):
+def cortar(video, inicio, fim, formato, legenda_ass, saida, leve=False):
+    # modo leve: 720p e codificação mais rápida (bem mais rápido em servidor fraco)
+    W, H = (720, 1280) if leve else (1080, 1920)
+    if formato != "9:16":
+        W, H = H, W
     if formato == "9:16":
-        vf = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"
+        vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
     else:
-        vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2"
+        vf = f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2"
     if legenda_ass:
         vf += f",ass={legenda_ass}"
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-ss", f"{inicio:.2f}", "-i", video, "-t", f"{fim - inicio:.2f}",
-        "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast" if leve else "veryfast", "-crf", "23",
+        "-threads", "2",
         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", saida,
     ], check=True)
 

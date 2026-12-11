@@ -59,6 +59,13 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--ink);outline-off
       <button type="button" class="chip" data-v="16:9" aria-pressed="false">16:9 YouTube</button>
     </div>
 
+    <label class="t">Modo</label>
+    <div class="chips" data-k="modo">
+      <button type="button" class="chip" data-v="rapido" aria-pressed="true">Rápido (pelo som, 720p)</button>
+      <button type="button" class="chip" data-v="caprichado" aria-pressed="false">Caprichado (ouve a fala, 1080p)</button>
+    </div>
+    <p class="hint" style="margin-top:6px">Com legenda, ele sempre ouve a fala (mais lento).</p>
+
     <label class="t">Legenda</label>
     <div class="chips" data-k="legenda">
       <button type="button" class="chip" data-v="sim" aria-pressed="true">Com legenda</button>
@@ -94,7 +101,7 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--ink);outline-off
 <script>
 {
 const $ = id => document.getElementById(id);
-const opts = {formato:"9:16", legenda:"sim", duracao:"medio", qtd:"3"};
+const opts = {modo:"rapido", formato:"9:16", legenda:"sim", duracao:"medio", qtd:"3"};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
 

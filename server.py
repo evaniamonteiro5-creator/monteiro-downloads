@@ -187,7 +187,7 @@ def limpar_antigos():
             JOBS.pop(jid, None)
 
 
-def processar(jid, video, formato, legenda, qtd, duracao):
+def processar(jid, video, formato, legenda, qtd, duracao, rapido=False):
     job = JOBS[jid]
     pasta = os.path.join(CORTES_DIR, jid)
     with _fila:
@@ -196,8 +196,11 @@ def processar(jid, video, formato, legenda, qtd, duracao):
             wav = os.path.join(pasta, "audio.wav")
             cortes.extrair_audio(video, wav)
             volume = cortes.volume_por_segundo(wav)
-            job.update(status="Ouvindo o que você fala (transcrição)…", progresso=25)
-            segs = cortes.transcrever(wav)
+            if rapido and not legenda:
+                segs = []  # modo rápido: pula a transcrição e escolhe pelos momentos mais agitados do som
+            else:
+                job.update(status="Ouvindo o que você fala (transcrição)…", progresso=25)
+                segs = cortes.transcrever(wav)
             if not segs:
                 # vídeo sem fala (gameplay, música): escolhe pelos momentos mais agitados do áudio
                 segs = [{"start": t, "end": t + 5, "text": "", "words": []} for t in range(0, max(len(volume) - 5, 1), 5)]
@@ -212,7 +215,7 @@ def processar(jid, video, formato, legenda, qtd, duracao):
                     ass = os.path.join(pasta, f"leg{n}.ass")
                     cortes.gerar_legenda(segs, ini, fim, formato, ass)
                 nome = f"corte_{n}.mp4"
-                cortes.cortar(video, ini, fim, formato, ass, os.path.join(pasta, nome))
+                cortes.cortar(video, ini, fim, formato, ass, os.path.join(pasta, nome), leve=rapido)
                 job["cortes"].append({
                     "arquivo": nome, "inicio": round(ini, 1), "fim": round(fim, 1),
                     "texto": cortes.titulo(txt), "nota": round(nota * 100),
@@ -251,9 +254,10 @@ def criar_corte():
     legenda = request.form.get("legenda") == "sim"
     qtd = max(1, min(int(request.form.get("qtd", 3) or 3), 10))
     duracao = request.form.get("duracao", "medio")
+    rapido = request.form.get("modo", "rapido") == "rapido"
     JOBS[jid] = {"status": "Na fila…", "progresso": 5, "cortes": [], "criado": time.time(),
                  "formato": formato, "pronto": False, "erro": False}
-    threading.Thread(target=processar, args=(jid, video, formato, legenda, qtd, duracao), daemon=True).start()
+    threading.Thread(target=processar, args=(jid, video, formato, legenda, qtd, duracao, rapido), daemon=True).start()
     return jsonify(id=jid)
 
 
