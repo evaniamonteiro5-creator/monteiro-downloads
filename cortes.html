@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortes — Monteiro Downloads</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#e8221b;--bg:light-dark(#fff6f2,#140d0c);--card:light-dark(#fff,#221715);--ink:light-dark(#170c0b,#fbeeea);--mute:light-dark(#6b5753,#bfa9a4);--line:light-dark(#f0d9d3,#3a2824)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.top{background:var(--red);color:#fff;padding:28px max(5vw,16px) 90px}
+.top h1{font-size:clamp(30px,7vw,46px)}.top p{margin:8px 0 0;opacity:.95}
+.top a{color:#fff;font-weight:700}
+.wrap{max-width:760px;margin:-64px auto 40px;padding:0 max(4vw,14px)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,28px);box-shadow:0 18px 50px -24px rgba(80,10,5,.45)}
+label.t{display:block;font-weight:700;margin:18px 0 8px}
+.file{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;border:2px dashed var(--line);border-radius:16px;padding:26px 14px;text-align:center;cursor:pointer}
+.file b{font-size:18px}.file span{color:var(--mute);font-size:14px;word-break:break-all}
+.file input{position:absolute;left:-9999px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+input[type=password]{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--bg);color:var(--ink)}
+.go{width:100%;margin-top:22px;height:56px;border:0;border-radius:14px;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.go[disabled]{opacity:.5}
+button:focus-visible,.file:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.prog{margin-top:18px;display:none}.prog.on{display:block}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+.prog p{margin:8px 0 0;color:var(--mute)}
+.res{display:grid;gap:16px;margin-top:22px}
+.clip{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.clip video{width:100%;max-height:70vh;border-radius:12px;background:#000}
+.clip h2{font-size:20px}.clip p{margin:0;color:var(--mute);font-size:15px}
+.dl{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:var(--ink);color:var(--card);font-weight:700;text-decoration:none}
+.hint{font-size:14px;color:var(--mute);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Melhores cortes</h1>
+  <p>Envie um vídeo seu e receba os melhores trechos prontos pra postar. <a href="/">Voltar aos downloads</a></p>
+</header>
+
+<main class="wrap">
+  <form class="box" id="f">
+    <label class="file" id="drop">
+      <b>Escolher vídeo</b>
+      <span id="fname">Toque aqui para escolher um vídeo da galeria</span>
+      <input type="file" id="vid" accept="video/*">
+    </label>
+
+    <label class="t">Formato</label>
+    <div class="chips" data-k="formato">
+      <button type="button" class="chip" data-v="9:16" aria-pressed="true">9:16 Shorts/TikTok</button>
+      <button type="button" class="chip" data-v="16:9" aria-pressed="false">16:9 YouTube</button>
+    </div>
+
+    <label class="t">Legenda</label>
+    <div class="chips" data-k="legenda">
+      <button type="button" class="chip" data-v="sim" aria-pressed="true">Com legenda</button>
+      <button type="button" class="chip" data-v="nao" aria-pressed="false">Sem legenda</button>
+    </div>
+
+    <label class="t">Tamanho de cada corte</label>
+    <div class="chips" data-k="duracao">
+      <button type="button" class="chip" data-v="curto" aria-pressed="false">15–30s</button>
+      <button type="button" class="chip" data-v="medio" aria-pressed="true">30–60s</button>
+      <button type="button" class="chip" data-v="longo" aria-pressed="false">60–90s</button>
+    </div>
+
+    <label class="t">Quantos cortes</label>
+    <div class="chips" data-k="qtd">
+      <button type="button" class="chip" data-v="3" aria-pressed="true">3</button>
+      <button type="button" class="chip" data-v="5" aria-pressed="false">5</button>
+      <button type="button" class="chip" data-v="8" aria-pressed="false">8</button>
+    </div>
+
+    <label class="t" for="senha">Senha (se você criou uma)</label>
+    <input type="password" id="senha" autocomplete="current-password">
+
+    <button class="go" id="go" type="submit">Fazer os cortes</button>
+    <p class="hint">Vídeos longos levam alguns minutos. Pode deixar a página aberta e esperar.</p>
+
+    <div class="prog" id="prog"><div class="bar"><i id="barI"></i></div><p id="st"></p></div>
+  </form>
+
+  <section class="res" id="res"></section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const opts = {formato:"9:16", legenda:"sim", duracao:"medio", qtd:"3"};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+
+document.querySelectorAll(".chips").forEach(g => {
+  const k = g.dataset.k, saved = store.get("ct_"+k);
+  const pick = v => { opts[k] = v; store.set("ct_"+k, v); g.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); };
+  if (saved && g.querySelector(`[data-v="${saved}"]`)) pick(saved);
+  g.addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) pick(b.dataset.v); });
+});
+$("senha").value = store.get("ct_senha") || "";
+
+$("vid").addEventListener("change", () => {
+  const f = $("vid").files[0];
+  $("fname").textContent = f ? `${f.name} · ${(f.size/1048576).toFixed(0)} MB` : "Toque aqui para escolher um vídeo da galeria";
+});
+
+const prog = (p, t) => { $("prog").classList.add("on"); $("barI").style.width = p + "%"; $("st").textContent = t; };
+const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = $("vid").files[0];
+  if (!f) { prog(0, "Escolha um vídeo primeiro."); return; }
+  store.set("ct_senha", $("senha").value);
+  const fd = new FormData();
+  fd.append("video", f); Object.entries(opts).forEach(([k,v]) => fd.append(k, v)); fd.append("senha", $("senha").value);
+  $("go").disabled = true; $("res").innerHTML = "";
+  const x = new XMLHttpRequest();
+  x.open("POST", "/api/cortes");
+  x.upload.onprogress = ev => { if (ev.lengthComputable) prog(Math.round(ev.loaded/ev.total*100*0.9), `Enviando o vídeo… ${Math.round(ev.loaded/ev.total*100)}%`); };
+  x.onload = () => {
+    let d = {}; try { d = JSON.parse(x.responseText); } catch(err) {}
+    if (x.status !== 200) { prog(0, d.error || "Não consegui enviar o vídeo."); $("go").disabled = false; return; }
+    acompanhar(d.id);
+  };
+  x.onerror = () => { prog(0, "A conexão caiu durante o envio. Tente de novo."); $("go").disabled = false; };
+  x.send(fd);
+});
+
+function acompanhar(id){
+  const tick = async () => {
+    try {
+      const r = await fetch(`/api/cortes/${id}`); const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      prog(j.progresso, j.status);
+      mostrar(id, j);
+      if (j.pronto || j.erro) { $("go").disabled = false; return; }
+    } catch(err) { prog(0, err.message || "Perdi a conexão, tentando de novo…"); }
+    setTimeout(tick, 3000);
+  };
+  tick();
+}
+
+function mostrar(id, j){
+  if ($("res").children.length === j.cortes.length) return;
+  $("res").innerHTML = j.cortes.map((c, i) => `
+    <article class="clip">
+      <video src="/api/cortes/${esc(id)}/${esc(c.arquivo)}" controls playsinline preload="metadata"></video>
+      <h2>Corte ${i+1}</h2>
+      <p>${fmt(c.inicio)} até ${fmt(c.fim)} · nota ${esc(c.nota)}</p>
+      <p>“${esc(c.texto)}”</p>
+      <a class="dl" href="/api/cortes/${esc(id)}/${esc(c.arquivo)}?baixar=1">Baixar corte ${i+1}</a>
+    </article>`).join("");
+}
+}
+</script>
+</body>
+</html>

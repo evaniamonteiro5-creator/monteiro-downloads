@@ -162,5 +162,117 @@ def download():
     })
 
 
+# ================= FERRAMENTA DE CORTES (/cortes) =================
+import threading  # noqa: E402
+import uuid  # noqa: E402
+
+import cortes  # noqa: E402
+
+CORTES_DIR = os.path.join(tempfile.gettempdir(), "cortes")
+os.makedirs(CORTES_DIR, exist_ok=True)
+JOBS = {}
+_fila = threading.Semaphore(1)  # um vídeo por vez, pra não estourar a memória
+
+
+def senha_ok() -> bool:
+    senha = os.environ.get("CORTES_SENHA")
+    return not senha or request.headers.get("X-Senha") == senha or request.form.get("senha") == senha
+
+
+def limpar_antigos():
+    agora = time.time()
+    for jid, j in list(JOBS.items()):
+        if agora - j["criado"] > 3 * 3600:
+            shutil.rmtree(os.path.join(CORTES_DIR, jid), ignore_errors=True)
+            JOBS.pop(jid, None)
+
+
+def processar(jid, video, formato, legenda, qtd, duracao):
+    job = JOBS[jid]
+    pasta = os.path.join(CORTES_DIR, jid)
+    with _fila:
+        try:
+            job.update(status="Lendo o áudio…", progresso=10)
+            wav = os.path.join(pasta, "audio.wav")
+            cortes.extrair_audio(video, wav)
+            volume = cortes.volume_por_segundo(wav)
+            job.update(status="Ouvindo o que você fala (transcrição)…", progresso=25)
+            segs = cortes.transcrever(wav)
+            if not segs:
+                raise RuntimeError("Não encontrei fala nesse vídeo.")
+            job.update(status="Escolhendo os melhores momentos…", progresso=60)
+            trechos = cortes.escolher_trechos(segs, volume, qtd, duracao)
+            if not trechos:
+                raise RuntimeError("O vídeo é curto demais para esse tamanho de corte.")
+            for n, (ini, fim, txt, nota) in enumerate(trechos, 1):
+                job.update(status=f"Cortando {n} de {len(trechos)}…", progresso=60 + int(38 * (n - 1) / len(trechos)))
+                ass = None
+                if legenda:
+                    ass = os.path.join(pasta, f"leg{n}.ass")
+                    cortes.gerar_legenda(segs, ini, fim, formato, ass)
+                nome = f"corte_{n}.mp4"
+                cortes.cortar(video, ini, fim, formato, ass, os.path.join(pasta, nome))
+                job["cortes"].append({
+                    "arquivo": nome, "inicio": round(ini, 1), "fim": round(fim, 1),
+                    "texto": cortes.titulo(txt), "nota": round(nota * 100),
+                })
+            job.update(status="Pronto!", progresso=100, pronto=True)
+        except Exception as e:  # noqa: BLE001
+            print("ERRO cortes:", e, flush=True)
+            job.update(status=f"Deu erro: {e}", erro=True)
+        finally:
+            for f in (video, os.path.join(pasta, "audio.wav")):
+                try:
+                    os.remove(f)
+                except OSError:
+                    pass
+
+
+@app.get("/cortes")
+def pagina_cortes():
+    return send_from_directory(BASE, "cortes.html")
+
+
+@app.post("/api/cortes")
+def criar_corte():
+    if not senha_ok():
+        return jsonify(error="Senha errada."), 403
+    arq = request.files.get("video")
+    if not arq:
+        return jsonify(error="Envie um vídeo."), 400
+    limpar_antigos()
+    jid = uuid.uuid4().hex[:12]
+    pasta = os.path.join(CORTES_DIR, jid)
+    os.makedirs(pasta)
+    video = os.path.join(pasta, "original")
+    arq.save(video)
+    formato = "9:16" if request.form.get("formato") == "9:16" else "16:9"
+    legenda = request.form.get("legenda") == "sim"
+    qtd = max(1, min(int(request.form.get("qtd", 3) or 3), 10))
+    duracao = request.form.get("duracao", "medio")
+    JOBS[jid] = {"status": "Na fila…", "progresso": 5, "cortes": [], "criado": time.time(),
+                 "formato": formato, "pronto": False, "erro": False}
+    threading.Thread(target=processar, args=(jid, video, formato, legenda, qtd, duracao), daemon=True).start()
+    return jsonify(id=jid)
+
+
+@app.get("/api/cortes/<jid>")
+def status_corte(jid):
+    j = JOBS.get(jid)
+    if not j:
+        return jsonify(error="Não encontrei esse trabalho (pode ter expirado)."), 404
+    return jsonify({k: v for k, v in j.items() if k != "criado"})
+
+
+@app.get("/api/cortes/<jid>/<nome>")
+def baixar_corte(jid, nome):
+    if jid not in JOBS or not re.fullmatch(r"corte_\d+\.mp4", nome):
+        return "Não encontrado.", 404
+    return send_from_directory(os.path.join(CORTES_DIR, jid), nome, as_attachment=request.args.get("baixar") == "1")
+
+
+import re  # noqa: E402
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
