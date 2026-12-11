@@ -199,7 +199,8 @@ def processar(jid, video, formato, legenda, qtd, duracao):
             job.update(status="Ouvindo o que você fala (transcrição)…", progresso=25)
             segs = cortes.transcrever(wav)
             if not segs:
-                raise RuntimeError("Não encontrei fala nesse vídeo.")
+                # vídeo sem fala (gameplay, música): escolhe pelos momentos mais agitados do áudio
+                segs = [{"start": t, "end": t + 5, "text": "", "words": []} for t in range(0, max(len(volume) - 5, 1), 5)]
             job.update(status="Escolhendo os melhores momentos…", progresso=60)
             trechos = cortes.escolher_trechos(segs, volume, qtd, duracao)
             if not trechos:
