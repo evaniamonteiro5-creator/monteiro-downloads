@@ -207,7 +207,10 @@ $("url").addEventListener("input", () => {
   const p = platform($("url").value.trim());
   $("plat").innerHTML = p ? `Plataforma: <b></b>` : "Aceita links de vídeos, Shorts, Reels e TikToks.";
   if (p) $("plat").querySelector("b").textContent = p;
+  clearTimeout(autoT);
+  if (/^https?:\/\/\S+\.\S+/i.test($("url").value.trim())) autoT = setTimeout(() => $("f").requestSubmit(), 500);
 });
+let autoT;
 
 $("paste").addEventListener("click", async () => {
   try { $("url").value = await navigator.clipboard.readText(); $("url").dispatchEvent(new Event("input")); }

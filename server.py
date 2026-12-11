@@ -23,6 +23,12 @@ MAX_PER_MINUTE = 6                # downloads por pessoa (IP) por minuto
 COOKIES_FILE = os.environ.get("COOKIES_FILE")  # opcional: cookies.txt se o YouTube pedir login
 # =====================
 
+# Cookies colados direto numa variável de ambiente do Render (COOKIES_CONTENT)
+if os.environ.get("COOKIES_CONTENT") and not COOKIES_FILE:
+    COOKIES_FILE = os.path.join(tempfile.gettempdir(), "cookies.txt")
+    with open(COOKIES_FILE, "w") as fh:
+        fh.write(os.environ["COOKIES_CONTENT"].replace("\\n", "\n"))
+
 ALLOWED_Q = {"2160", "1440", "1080", "720", "480", "mp3"}
 _hits = defaultdict(deque)
 
@@ -44,6 +50,9 @@ def base_opts() -> dict:
         "noplaylist": True,
         "no_warnings": True,
         "socket_timeout": 30,
+        # clientes do YouTube que costumam passar pelo bloqueio de servidores
+        "extractor_args": {"youtube": {"player_client": ["android_vr", "tv", "web_safari", "mweb"]}},
+        "retries": 3,
     }
     if COOKIES_FILE and os.path.exists(COOKIES_FILE):
         opts["cookiefile"] = COOKIES_FILE
@@ -59,8 +68,13 @@ def get_url():
 
 def nice_error(e: Exception) -> str:
     t = str(e).lower()
-    if "private" in t or "login" in t or "sign in" in t:
-        return "Esse vídeo é privado ou pede login."
+    print("ERRO yt-dlp:", str(e)[:500], flush=True)  # aparece nos logs do Render
+    if "not a bot" in t or "confirm you" in t or "429" in t:
+        return "O YouTube está segurando o servidor agora. Tente de novo em alguns minutos."
+    if "private video" in t:
+        return "Esse vídeo é privado."
+    if "age" in t and ("restricted" in t or "confirm your age" in t):
+        return "Esse vídeo tem restrição de idade e não pode ser baixado."
     if "unsupported url" in t:
         return "Esse site ainda não é aceito."
     if "not available" in t or "unavailable" in t:
