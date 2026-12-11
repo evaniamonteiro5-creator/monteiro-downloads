@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monteiro Downloads</title>
+<meta name="claude:search" content="Site para baixar vídeos colando o link, com escolha de qualidade até 4K ou só o áudio em MP3. Quem segue o canal no YouTube libera o download rápido; os outros esperam alguns segundos. Visual vermelho e branco com letras grossas, parecido com um baixador de vídeos online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, brincalhão, de criadora de conteúdo
+   IDEA: um botão de "play" gigante que vira download
+   PICTURE: a própria caixa de colar o link, grande, no topo
+   COLOUR and TYPE: vermelho forte, branco, preto; Archivo Black + Inter
+   LAYOUT: uma coluna; topo vermelho, caixa branca flutuando, passos e canal abaixo */
+:root{color-scheme:light dark;--red:#e8221b;--red2:#b9150f;--bg:light-dark(#fff6f2,#140d0c);--card:light-dark(#ffffff,#221715);--ink:light-dark(#170c0b,#fbeeea);--mute:light-dark(#6b5753,#bfa9a4);--line:light-dark(#f0d9d3,#3a2824);--ok:light-dark(#127a3a,#5fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;padding-bottom:120px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.brand{font-size:22px;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:28px;background:#fff;border-radius:9px;display:grid;place-items:center}
+.logo::after{content:"";border-left:12px solid var(--red);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.navlink{color:#fff;font-weight:700;text-decoration:none;border:2px solid #fff;border-radius:99px;padding:8px 16px}
+.top h1{font-size:clamp(32px,7vw,52px)}
+.top p{font-size:17px;margin:12px 0 0;max-width:34em;opacity:.95}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <nav class="nav">
+      <div class="brand"><span class="logo"></span><span id="siteName">Monteiro Downloads</span></div>
+      <a class="navlink" id="navCh" href="https://youtube.com/@monteirosinceraoficial?sub_confirmation=1" target="_blank" rel="noopener">Meu canal</a>
+    </nav>
+    <h1>Cole o link. Baixe o vídeo. Até 4K.</h1>
+    <p>YouTube, TikTok, Instagram, Kwai, Facebook e muitos outros. Sem marca d'água quando a plataforma permite.</p>
+  </div>
+</header>
+
+<style>
+.boxband{margin-top:-110px;padding-top:0}
+.box{background:var(--card);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 50px -20px rgba(80,10,5,.45);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 260px;position:relative}
+.field input{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;padding:0 92px 0 16px;font-size:16px;background:var(--bg);color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--red)}
+.paste{position:absolute;right:8px;top:8px;height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font-weight:600;cursor:pointer}
+.go{height:56px;padding:0 26px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:17px;cursor:pointer;flex:1 1 140px}
+.go:hover{background:var(--red2)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.plat{margin:12px 2px 0;font-size:14px;color:var(--mute);min-height:22px}
+.plat b{color:var(--ink)}
+.q{margin-top:18px}
+.q h2{font-family:Inter,sans-serif;font-weight:700;font-size:15px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip small{font-weight:600;opacity:.7;margin-left:4px}
+.msg{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:15px;display:none}
+.msg.on{display:block}
+.vid{display:none;gap:14px;align-items:center;margin-top:18px;padding:12px;border-radius:14px;background:var(--bg)}
+.vid.on{display:flex}
+.vid img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--line);flex:none}
+.vid b{display:block;line-height:1.3}
+.vid span{font-size:14px;color:var(--mute)}
+</style>
+<section class="band boxband">
+  <div class="wrap box">
+    <form class="row" id="f">
+      <div class="field">
+        <label for="url" style="position:absolute;left:-9999px">Link do vídeo</label>
+        <input id="url" type="url" inputmode="url" placeholder="Cole aqui o link do vídeo" autocomplete="off">
+        <button type="button" class="paste" id="paste">Colar</button>
+      </div>
+      <button class="go" type="submit">Buscar vídeo</button>
+    </form>
+    <p class="plat" id="plat">Aceita links de vídeos, Shorts, Reels e TikToks.</p>
+
+    <div class="vid" id="vid"><img id="thumb" alt=""><div><b id="vtitle"></b><span id="vmeta"></span></div></div>
+
+    <div class="q">
+      <h2>Qualidade</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</section>
+
+<style>
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;padding-top:0}
+.opt{border-radius:20px;padding:22px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:10px}
+.opt.fast{border-color:var(--red);background:linear-gradient(160deg,light-dark(#fff0ec,#2c1613),var(--card))}
+.opt h2{font-size:24px}
+.opt p{margin:0;color:var(--mute)}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--red);color:#fff}
+.tag.free{background:var(--line);color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:0;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;margin-top:auto}
+.b-red{background:var(--red);color:#fff}
+.b-ink{background:var(--ink);color:var(--card)}
+.b-out{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ok{color:var(--ok);font-weight:700;font-size:15px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width 1s linear}
+</style>
+<section class="band wrap dl">
+  <div class="opt fast">
+    <span class="tag">Quem segue</span>
+    <h2>Download rápido</h2>
+    <p>Siga o canal <b id="chName">Monteiro Sincera</b> no YouTube e baixe na hora, sem espera.</p>
+    <p class="ok" id="okTxt" hidden>Liberado! Obrigada por seguir 💛</p>
+    <a class="btn b-red" id="follow" href="https://youtube.com/@monteirosinceraoficial?sub_confirmation=1" target="_blank" rel="noopener">Seguir no YouTube e liberar</a>
+    <button class="btn b-ink" id="fastBtn" hidden>Baixar agora</button>
+  </div>
+  <div class="opt">
+    <span class="tag free">Grátis</span>
+    <h2>Download normal</h2>
+    <p>Espere <b id="waitS">20</b> segundos e o download começa.</p>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <button class="btn b-out" id="slowBtn">Baixar com espera</button>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px;padding-top:0}
+.st b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:34px;color:var(--red);display:block;line-height:1}
+.st p{margin:6px 0 0}
+.foot{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.foot p{margin:0 0 6px}
+</style>
+<section class="band wrap steps">
+  <div class="st"><b>1</b><p>Copie o link do vídeo no app (botão Compartilhar → Copiar link).</p></div>
+  <div class="st"><b>2</b><p>Cole aqui, escolha a qualidade ou só o áudio em MP3.</p></div>
+  <div class="st"><b>3</b><p>Siga o canal pra baixar na hora, ou espere uns segundinhos.</p></div>
+</section>
+<footer class="band foot">
+  <div class="wrap">
+    <p>Baixe só vídeos seus ou que você tem permissão de usar. Respeite os criadores.</p>
+    <p>© <span id="yr"></span> <span id="siteName2">Monteiro Downloads</span></p>
+  </div>
+</footer>
+
+<script>
+{
+/* ======= MEXA AQUI: configurações do site ======= */
+const CONFIG = {
+  siteName: "Monteiro Downloads",
+  channelName: "Monteiro Sincera",
+  channelUrl: "https://youtube.com/@monteirosinceraoficial?sub_confirmation=1",
+  apiUrl: "",          // vazio = o mesmo endereço do site (quando roda no servidor)
+  normalWait: 20       // segundos de espera do download normal
+};
+/* ================================================= */
+
+const $ = id => document.getElementById(id);
+const QUALS = [["2160","4K"],["1440","2K"],["1080","Full HD"],["720","HD"],["480",""],["mp3","Só áudio"]];
+let q = "1080", followed = false, busy = false;
+
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+
+$("siteName").textContent = $("siteName2").textContent = CONFIG.siteName;
+document.title = CONFIG.siteName;
+$("chName").textContent = CONFIG.channelName;
+$("follow").href = $("navCh").href = CONFIG.channelUrl;
+$("waitS").textContent = CONFIG.normalWait;
+$("yr").textContent = new Date().getFullYear();
+
+function renderChips(){
+  $("chips").innerHTML = QUALS.map(([v,l]) =>
+    `<button type="button" class="chip" data-q="${v}" aria-pressed="${v===q}">${v==="mp3"?"MP3":v+"p"}${l?`<small>${l}</small>`:""}</button>`).join("");
+}
+renderChips();
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if(!b) return;
+  q = b.dataset.q; store.set("md_q", q); renderChips();
+});
+const savedQ = store.get("md_q"); if (savedQ && QUALS.some(x=>x[0]===savedQ)) { q = savedQ; renderChips(); }
+
+const PLATS = [
+  [/youtu\.?be/i,"YouTube"],[/tiktok/i,"TikTok"],[/instagram|instagr\.am/i,"Instagram"],
+  [/kwai|kw\.ai/i,"Kwai"],[/facebook|fb\.watch/i,"Facebook"],[/twitter|x\.com/i,"X (Twitter)"],
+  [/pinterest|pin\.it/i,"Pinterest"],[/vimeo/i,"Vimeo"]
+];
+function platform(u){ for (const [r,n] of PLATS) if (r.test(u)) return n; return u ? "Outro site" : ""; }
+
+function say(t, kind){ const m=$("msg"); m.textContent=t; m.className="msg on"; m.style.color = kind==="err" ? "var(--red)" : ""; }
+function validUrl(){
+  const u = $("url").value.trim();
+  if (!/^https?:\/\/\S+\.\S+/i.test(u)) { say("Cole um link que comece com https://", "err"); $("url").focus(); return null; }
+  return u;
+}
+
+$("url").addEventListener("input", () => {
+  const p = platform($("url").value.trim());
+  $("plat").innerHTML = p ? `Plataforma: <b></b>` : "Aceita links de vídeos, Shorts, Reels e TikToks.";
+  if (p) $("plat").querySelector("b").textContent = p;
+});
+
+$("paste").addEventListener("click", async () => {
+  try { $("url").value = await navigator.clipboard.readText(); $("url").dispatchEvent(new Event("input")); }
+  catch(e){ $("url").focus(); say("Toque e segure na caixa e escolha Colar."); }
+});
+
+function fmtDur(s){ if(!s) return ""; s=Math.round(s); const m=Math.floor(s/60), r=String(s%60).padStart(2,"0"); return `${m}:${r}`; }
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const u = validUrl(); if(!u) return;
+  say("Buscando o vídeo…");
+  try {
+    const r = await fetch(`${CONFIG.apiUrl}/api/info?url=${encodeURIComponent(u)}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "erro");
+    $("vtitle").textContent = d.title || "Vídeo encontrado";
+    $("vmeta").textContent = [d.uploader, fmtDur(d.duration), d.max_height ? `até ${d.max_height}p` : ""].filter(Boolean).join(" · ");
+    $("thumb").src = d.thumbnail || ""; $("thumb").onerror = () => { $("thumb").style.visibility="hidden"; };
+    $("vid").classList.add("on");
+    say(d.max_height && q!=="mp3" && +q > d.max_height ? `Esse vídeo vai até ${d.max_height}p — vou baixar na maior qualidade disponível.` : "Pronto! Escolha como quer baixar.");
+  } catch(err) {
+    say(err.message && err.message!=="erro" && err.message!=="Failed to fetch" ? err.message : "Servidor ainda não conectado. Esta é a prévia do site — os downloads funcionam quando ele estiver no servidor.", "err");
+  }
+});
+
+function startDownload(){
+  const u = validUrl(); if(!u) return;
+  say("Preparando o arquivo… vídeos em 4K podem levar alguns minutos. Não feche a página.");
+  location.href = `${CONFIG.apiUrl}/api/download?url=${encodeURIComponent(u)}&q=${q}`;
+}
+
+function unlock(){
+  followed = true; store.set("md_followed","1");
+  $("follow").hidden = true; $("fastBtn").hidden = false; $("okTxt").hidden = false;
+}
+if (store.get("md_followed")==="1") unlock();
+
+$("follow").addEventListener("click", () => {
+  say("Seguiu? Volte pra cá que o download rápido já vai estar liberado.");
+  setTimeout(unlock, 4000);
+});
+$("fastBtn").addEventListener("click", startDownload);
+
+$("slowBtn").addEventListener("click", () => {
+  if (busy || !validUrl()) return;
+  busy = true; const b=$("slowBtn"); b.disabled = true;
+  $("bar").style.display="block"; let left = CONFIG.normalWait;
+  const tick = () => {
+    $("barI").style.width = `${100 - left/CONFIG.normalWait*100}%`;
+    b.textContent = left > 0 ? `Aguarde ${left}s…` : "Baixando…";
+    if (left-- > 0) setTimeout(tick, 1000);
+    else { startDownload(); setTimeout(() => { busy=false; b.disabled=false; b.textContent="Baixar com espera"; $("bar").style.display="none"; $("barI").style.width="0"; }, 3000); }
+  };
+  tick();
+});
+}
+</script>
+</body>
+</html>
